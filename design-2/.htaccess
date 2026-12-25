@@ -1,0 +1,22 @@
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+# The old spam articles are gone for good
+RewriteRule ^2026/11/12(/|$) - [G,L]
+# Old page addresses lead to the new sections
+RewriteRule ^imprint/?$ /imprint.html [R=301,L]
+RewriteRule ^data-privacy/?$ /privacy.html [R=301,L]
+RewriteRule ^contact/?$ /#contact [R=301,NE,L]
+RewriteRule ^references-2/?$ /#references [R=301,NE,L]
+RewriteRule ^services/?$ /#services [R=301,NE,L]
+RewriteRule ^company/ /#company [R=301,NE,L]
+RewriteRule ^(business-fields/.*|consulting/?|project-implementation/?)$ /#services [R=301,NE,L]
+</IfModule>
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
