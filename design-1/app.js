@@ -14,7 +14,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 const slides = $$('.slide'), tabs = $$('#tabs [data-s]'), stop = $('#stop');
 if (slides.length) {
   let at = 0, run = !matchMedia('(prefers-reduced-motion:reduce)').matches, clock;
-  const show = i => { at = (i + slides.length) % slides.length; slides.forEach((s, k) => s.classList.toggle('on', k === at)); tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === at)); };
+  const show = i => { const old = at; at = (i + slides.length) % slides.length; slides.forEach((s, k) => { s.classList.toggle('was', k === old && k !== at); s.classList.toggle('on', k === at); }); tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === at)); };
   const arm = () => {
     clearInterval(clock); if (run) clock = setInterval(() => { if (!document.hidden) show(at + 1); }, 7000);
     $('.hero').classList.toggle('stop', !run);
