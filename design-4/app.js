@@ -63,13 +63,16 @@ if (die) {
   const open = () => {
     const d = data[cur]; $('#pt').textContent = d.t; $('#px').textContent = d.x;
     $('#pth').innerHTML = d.p.map(p => `<button aria-label="${p[1]}"><img src="img/${p[0]}.jpg" alt=""></button>`).join('');
-    $$('#pth button').forEach((b, k) => b.onclick = () => photo(k)); photo(0); halt(); dlg.showModal();
+    $$('#pth button').forEach((b, k) => b.onclick = () => photo(k)); photo(0);
+    $('#story').innerHTML = `<span class="tag">Sample text. The real project details will follow.</span><dl><div><dt>Sector</dt><dd>${d.s}</dd></div><div><dt>Place</dt><dd>Sample city</dd></div><div><dt>Year</dt><dd>Sample year</dd></div><div><dt>Client</dt><dd>Sample client</dd></div></dl><div class="tsr"><div><h4>The task</h4><p>${d.y[0]}</p></div><div><h4>Our solution</h4><p>${d.y[1]}</p></div><div><h4>The result</h4><p>${d.y[2]}</p></div></div>`;
+    halt(); dlg.showModal(); dlg.scrollTop = 0;
   };
-  setInterval(() => { if (on && !hover && seen && !document.hidden && !dlg.open) turn(cur + 1); }, 4500);
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .4 }).observe(scene);
+  setInterval(() => { if (on && !hover && seen && !document.hidden && !dlg.open) turn(cur + 1); }, 3500);
+  let first = on;
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen && first) { first = false; die.style.transition = 'none'; ry = -270; set(0, ry); die.offsetWidth; die.style.transition = 'transform 1.8s cubic-bezier(.2,.7,.2,1)'; ry = 0; set(0, 0); setTimeout(() => { die.style.transition = ''; }, 1850); } }, { threshold: .35 }).observe(scene);
   scene.onmouseenter = () => { hover = true; }; scene.onmouseleave = () => { hover = false; };
   $('#cp').onclick = () => { halt(); turn(cur - 1); }; $('#cn').onclick = () => { halt(); turn(cur + 1); }; pause.onclick = () => { on = !on; face(); };
-  rows.forEach((r, i) => r.onclick = () => { halt(); if (cur === i) open(); else turn(i); }); $('#co').onclick = open;
+  rows.forEach((r, i) => r.onclick = () => { halt(); if (cur === i) open(); else turn(i); }); $('#co').onclick = open; $$('#slist button').forEach(b => b.onclick = () => { turn(+b.dataset.s); open(); });
   let from = null, moved = 0;
   scene.onpointerdown = e => { from = e.clientX; moved = 0; die.style.transition = 'none'; };
   addEventListener('pointermove', e => { if (from === null) return; moved = e.clientX - from; if (Math.abs(moved) > 6) set(rx, ry + moved * .35); });

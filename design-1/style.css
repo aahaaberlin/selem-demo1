@@ -50,6 +50,17 @@ form small{font-size:14px;line-height:1.5}form .btn{justify-self:start}#ok{font-
 #pth{display:flex;gap:10px;padding:0 26px 26px;overflow-x:auto}#pth button{flex:none;width:120px;height:80px;border:0;padding:0;opacity:.6;border-radius:var(--ri);overflow:hidden}#pth [aria-pressed=true]{opacity:1;outline:3px solid var(--mk);outline-offset:-3px}#pth img{width:100%;height:100%;object-fit:cover}
 @media(max-width:900px){.cube{grid-template-columns:minmax(0,1fr);--s:min(62vw,380px)}.scene{height:calc(var(--s)*1.5)}#plist strong{font-size:19px}#proj figure img{height:auto;max-height:56vh}#proj header{padding:18px}#proj .st{padding:12px 18px}#pth{padding:0 18px 18px}#pth button{width:92px;height:64px}}
 .face b{transition:opacity .5s}.face:not(.on) b{opacity:0}
+/* project stories */
+.turn button:not(.btn):hover{border-color:currentColor}
+.stories{margin-top:clamp(60px,7vw,110px)}.stories>h3{font-size:clamp(28px,3vw,40px);line-height:1.1;margin-bottom:30px}
+.stories ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 28px}.stories li button{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
+.stories .pic{display:block;overflow:hidden;border-radius:var(--r,var(--ri))}.stories img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;transition:transform .8s}.stories button:hover img{transform:scale(1.04)}
+.stories strong{display:block;font-weight:500;font-size:23px;line-height:1.25;margin:18px 0 6px}.stories small{display:block;font-size:17px;line-height:1.5;color:var(--soft)}.stories u{display:inline-block;margin-top:12px;font-weight:500;text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:var(--mk)}
+#story{padding:8px 26px 32px;border-top:1px solid var(--line)}#story .tag{display:inline-block;background:#fff3cd;color:#4d3b00;font-size:14px;line-height:1.4;padding:6px 12px;border-radius:4px;margin:18px 0 4px}
+#story dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:16px 0 26px}#story dt{font-size:15px;color:var(--soft)}#story dd{font-weight:500;font-size:17px;line-height:1.35}
+#story .tsr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}#story h4{margin:0 0 6px;font-size:19px;font-weight:600}#story .tsr p{font-size:17px;line-height:1.55;color:var(--soft)}
+@media(max-width:900px){.stories ul{grid-template-columns:minmax(0,1fr)}#story{padding:4px 18px 26px}#story dl{grid-template-columns:repeat(2,minmax(0,1fr))}#story .tsr{grid-template-columns:minmax(0,1fr);gap:18px}}
+.stories>h3 em{font:500 14px/1.4 system-ui,sans-serif;letter-spacing:0;background:#fff3cd;color:#4d3b00;padding:5px 11px;border-radius:4px;vertical-align:middle;margin-left:10px;white-space:nowrap}
 :root{color-scheme:light;--ink:#0b2733;--sea:#0f4359;--soft:#4d5f67;--line:#d5dbdc;--ice:#cbe5ee;--stone:#f3f3f0;--accent:#4aa5c4;--r:18px;--ri:10px;--g:max(5vw,20px,(100vw - 1320px)/2)}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:500;letter-spacing:-.028em;line-height:1.08;text-wrap:balance}h2{font-size:clamp(34px,4.4vw,58px)}h3{font-size:25px;letter-spacing:-.015em;line-height:1.2}p{max-width:60ch}
@@ -86,3 +97,4 @@ footer{background:var(--ink);color:var(--ice);padding:26px var(--g) 90px;font-si
 @media(max-width:860px){#menu{display:block}nav{display:none;position:absolute;top:calc(100% - 1px);left:0;right:0;background:#fff;color:var(--ink);flex-direction:column;align-items:stretch;gap:0;padding:8px var(--g) 28px;box-shadow:0 24px 40px rgba(11,39,51,.18)}nav.open{display:flex}nav a{font-size:22px;padding:15px 0;border-bottom:1px solid var(--line)}nav a.c{background:var(--ink);color:#fff;text-align:center;margin-top:20px}}
 @media(max-width:600px){body{font-size:17px}.who,.rows li,#grid.flat,.pri,address{grid-template-columns:minmax(0,1fr)}.who div{padding:26px;gap:30px}.who img{height:250px}.rows li{padding:26px 0}#grid.flat{grid-auto-rows:62vw}.lead{flex-direction:column;align-items:flex-start;margin:20px 0 32px}.tabs{gap:12px}.tabs [data-s]{font-size:14px}.hero{padding-bottom:74px}}
 .preview .hero{padding-bottom:86px}
+:root{--mk:#4aa5c4}
