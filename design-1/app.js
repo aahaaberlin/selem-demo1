@@ -43,6 +43,49 @@ if (grid) {
   $$('[data-go]').forEach(b => b.onclick = () => grid.scrollBy({ left: b.dataset.go * grid.clientWidth * .7, behavior: 'smooth' }));
 }
 
+/* project cube */
+const die = $('#die');
+if (die) {
+  const data = JSON.parse($('#pdata').textContent), scene = $('.scene'), faces = $$('.face'), rows = $$('#plist button'), dlg = $('#proj'), pause = $('#cs');
+  const view = [[0, 0], [0, -90], [0, -180], [0, -270], [-90, 0], [90, 0]];
+  let cur = 0, ry = 0, rx = 0, on = !matchMedia('(prefers-reduced-motion:reduce)').matches, hover = false, seen = false, shot = 0;
+  const set = (x, y) => { die.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`; };
+  const turn = i => {
+    cur = (i + 6) % 6; const [x, y] = view[cur]; rx = x; ry = y + 360 * Math.round((ry - y) / 360); set(rx, ry);
+    faces.forEach((f, k) => f.classList.toggle('on', k === cur)); rows.forEach((r, k) => r.setAttribute('aria-pressed', k === cur));
+  };
+  const face = () => { pause.innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="${on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'}"/></svg>`; pause.setAttribute('aria-label', on ? 'Pause rotation' : 'Start rotation'); };
+  const halt = () => { on = false; face(); };
+  const photo = i => {
+    const l = data[cur].p; shot = (i + l.length) % l.length; $('#pi').src = `img/${l[shot][0]}.jpg`; $('#pi').alt = l[shot][1];
+    $('#pc').textContent = `${l[shot][1]} (${shot + 1} of ${l.length})`; $$('#pth button').forEach((b, k) => b.setAttribute('aria-pressed', k === shot));
+  };
+  const open = () => {
+    const d = data[cur]; $('#pt').textContent = d.t; $('#px').textContent = d.x;
+    $('#pth').innerHTML = d.p.map(p => `<button aria-label="${p[1]}"><img src="img/${p[0]}.jpg" alt=""></button>`).join('');
+    $$('#pth button').forEach((b, k) => b.onclick = () => photo(k)); photo(0); halt(); dlg.showModal();
+  };
+  setInterval(() => { if (on && !hover && seen && !document.hidden && !dlg.open) turn(cur + 1); }, 4500);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .4 }).observe(scene);
+  scene.onmouseenter = () => { hover = true; }; scene.onmouseleave = () => { hover = false; };
+  $('#cp').onclick = () => { halt(); turn(cur - 1); }; $('#cn').onclick = () => { halt(); turn(cur + 1); }; pause.onclick = () => { on = !on; face(); };
+  rows.forEach((r, i) => r.onclick = () => { halt(); if (cur === i) open(); else turn(i); }); $('#co').onclick = open;
+  let from = null, moved = 0;
+  scene.onpointerdown = e => { from = e.clientX; moved = 0; die.style.transition = 'none'; };
+  addEventListener('pointermove', e => { if (from === null) return; moved = e.clientX - from; if (Math.abs(moved) > 6) set(rx, ry + moved * .35); });
+  const drop = e => {
+    if (from === null) return; from = null; die.style.transition = '';
+    if (e.type === 'pointercancel') return turn(cur);
+    if (Math.abs(moved) > 40) { halt(); turn(cur + (moved < 0 ? 1 : -1)); }
+    else { turn(cur); const f = e.target.closest && e.target.closest('.face'); if (f && Math.abs(moved) < 7) { turn(+f.dataset.p); open(); } }
+  };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  $('#pp').onclick = () => photo(shot - 1); $('#pn').onclick = () => photo(shot + 1);
+  dlg.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) photo(shot + d); };
+  dlg.onclick = e => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); };
+  face(); turn(0);
+}
+
 /* cookie choice */
 const KEY = 'selem-consent', bar = $('#cookie');
 const get = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
