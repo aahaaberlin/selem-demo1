@@ -78,6 +78,6 @@ if (f) f.onsubmit = async e => {
 if (!/(^|\.)selem-eurotech\.de$/.test(location.hostname)) {
   const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.append(m);
   const now = (location.pathname.match(/design-(\d)/) || [])[1];
-  const p = document.createElement('div'); p.id = 'pre'; p.innerHTML = [1, 2, 3].map(n => `<a href="../design-${n}/"${n == now ? ' aria-current="page"' : ''}>Design ${n}</a>`).join(''); document.body.append(p); document.body.classList.add('preview');
+  const p = document.createElement('div'); p.id = 'pre'; p.innerHTML = [1, 2, 3, 4].map(n => `<a href="../design-${n}/"${n == now ? ' aria-current="page"' : ''}><span>Design </span>${n}</a>`).join(''); document.body.append(p); document.body.classList.add('preview');
 }
 })();

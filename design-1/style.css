@@ -26,6 +26,8 @@ form small{font-size:14px;line-height:1.5}form .btn{justify-self:start}#ok{font-
 @media(max-width:560px){#cookie{left:10px;bottom:10px;width:calc(100vw - 20px);padding:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 #cookie:not([hidden])~#pre{display:none}
+@media(max-width:560px){#pre a{padding:12px 15px}#pre a:not([aria-current]) span{display:none}}
+#pre span{white-space:pre}
 :root{color-scheme:light;--ink:#0b2733;--sea:#0f4359;--soft:#4d5f67;--line:#d5dbdc;--ice:#cbe5ee;--stone:#f3f3f0;--accent:#4aa5c4;--r:18px;--ri:10px;--g:max(5vw,20px,(100vw - 1320px)/2)}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:500;letter-spacing:-.028em;line-height:1.08;text-wrap:balance}h2{font-size:clamp(34px,4.4vw,58px)}h3{font-size:25px;letter-spacing:-.015em;line-height:1.2}p{max-width:60ch}
