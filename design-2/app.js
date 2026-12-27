@@ -43,50 +43,79 @@ if (grid) {
   $$('[data-go]').forEach(b => b.onclick = () => grid.scrollBy({ left: b.dataset.go * grid.clientWidth * .7, behavior: 'smooth' }));
 }
 
-/* project cube */
+/* project cube: turns slowly and lands like a die when the pointer arrives */
 const die = $('#die');
 if (die) {
-  const data = JSON.parse($('#pdata').textContent), scene = $('.scene'), faces = $$('.face'), rows = $$('#plist button'), dlg = $('#proj'), pause = $('#cs');
-  const view = [[0, 0], [0, -90], [0, -180], [0, -270], [-90, 0], [90, 0]];
-  let cur = 0, ry = 0, rx = 0, on = !matchMedia('(prefers-reduced-motion:reduce)').matches, hover = false, seen = false, shot = 0;
-  const set = (x, y) => { die.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`; };
-  const turn = i => {
-    cur = (i + 6) % 6; const [x, y] = view[cur]; rx = x; ry = y + 360 * Math.round((ry - y) / 360); set(rx, ry);
-    faces.forEach((f, k) => f.classList.toggle('on', k === cur)); rows.forEach((r, k) => r.setAttribute('aria-pressed', k === cur));
+  const data = JSON.parse($('#pdata').textContent), scene = $('.scene'), tilt = $('.tilt'), faces = $$('.face'), rows = $$('#plist button'), dlg = $('#proj'), pause = $('#cs');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, SPEED = 16; // degrees per second
+  const order = [1, 2, 3, 4, 0, 5], tip = f => f === 4 ? -90 : f === 5 ? 90 : 0;
+  const below = (f, y) => { const b = f < 4 ? -90 * f : 0; return b + 360 * Math.floor((y + .5 - b) / 360); };
+  const near = (f, y) => { const b = f < 4 ? -90 * f : 0; return b + 360 * Math.round((y - b) / 360); };
+  let cur = 0, step = -1, rx = 0, ry = 0, on = !calm, hover = false, seen = false, landed = 0, hold = 0, last = 0, shot = 0;
+  let from = { f: 0, x: 0, y: 0 }, to = { f: 1, x: 0, y: -90 };
+  const put = () => { die.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; };
+  const mark = f => { if (f === cur) return; cur = f; paintSide(); };
+  const paintSide = () => { faces.forEach((x, k) => x.classList.toggle('on', k === cur)); rows.forEach((r, k) => r.setAttribute('aria-pressed', k === cur)); };
+  const plan = () => { step = (step + 1) % 6; const f = order[step]; from = { f: cur, x: rx, y: ry }; to = { f, x: tip(f), y: below(f, ry) }; };
+  const land = f => {
+    const x = tip(f), y = near(f, ry); rx = x; ry = y; step = f === 0 ? 5 : order.indexOf(f); landed = 1; cur = f; paintSide();
+    die.style.transition = calm ? 'none' : 'transform .52s cubic-bezier(.45,.05,.3,1)'; put();
+    if (!calm && tilt.animate) {
+      const t = tilt.offsetWidth, base = 'rotateX(-17deg) rotateY(-27deg)', up = v => ({ transform: `translateY(${-t * v}px) ${base}` });
+      tilt.animate([{ ...up(0), easing: 'cubic-bezier(.2,.7,.4,1)' }, { ...up(.13), offset: .27, easing: 'cubic-bezier(.6,0,.9,.5)' }, { ...up(0), offset: .56, easing: 'cubic-bezier(.2,.6,.5,1)' }, { ...up(.032), offset: .74, easing: 'cubic-bezier(.5,0,.8,.5)' }, up(0)], { duration: 820 });
+      scene.classList.remove('hit'); scene.offsetWidth; scene.classList.add('hit');
+    }
   };
+  const closest = () => { const p = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) || 1, d = Math.max(Math.abs(rx - from.x), Math.abs(ry - from.y)); return d / p > .5 ? to.f : from.f; };
   const face = () => { pause.innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="${on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'}"/></svg>`; pause.setAttribute('aria-label', on ? 'Pause rotation' : 'Start rotation'); };
-  const halt = () => { on = false; face(); };
+  const wait = ms => { hold = performance.now() + ms; };
+  const loop = t => {
+    const dt = Math.min(t - last, 60) / 1000; last = t;
+    if (on && seen && !hover && !drag && !dlg.open && !document.hidden && t > hold) {
+      if (landed) { landed = 0; die.style.transition = 'none'; plan(); }
+      const dx = to.x - rx, dy = to.y - ry, m = Math.max(Math.abs(dx), Math.abs(dy)), s = SPEED * dt;
+      if (m <= s) { rx = to.x; ry = to.y; mark(to.f); plan(); } else { rx += dx / m * s; ry += dy / m * s; mark(closest()); }
+      put();
+    }
+    requestAnimationFrame(loop);
+  };
   const photo = i => {
     const l = data[cur].p; shot = (i + l.length) % l.length; $('#pi').src = `img/${l[shot][0]}.jpg`; $('#pi').alt = l[shot][1];
     $('#pc').textContent = `${l[shot][1]} (${shot + 1} of ${l.length})`; $$('#pth button').forEach((b, k) => b.setAttribute('aria-pressed', k === shot));
   };
   const open = () => {
+    if (dlg.open) return; if (!landed) land(closest());
     const d = data[cur]; $('#pt').textContent = d.t; $('#px').textContent = d.x;
     $('#pth').innerHTML = d.p.map(p => `<button aria-label="${p[1]}"><img src="img/${p[0]}.jpg" alt=""></button>`).join('');
     $$('#pth button').forEach((b, k) => b.onclick = () => photo(k)); photo(0);
     $('#story').innerHTML = `<span class="tag">Sample text. The real project details will follow.</span><dl><div><dt>Sector</dt><dd>${d.s}</dd></div><div><dt>Place</dt><dd>Sample city</dd></div><div><dt>Year</dt><dd>Sample year</dd></div><div><dt>Client</dt><dd>Sample client</dd></div></dl><div class="tsr"><div><h4>The task</h4><p>${d.y[0]}</p></div><div><h4>Our solution</h4><p>${d.y[1]}</p></div><div><h4>The result</h4><p>${d.y[2]}</p></div></div>`;
-    halt(); dlg.showModal(); dlg.scrollTop = 0;
+    dlg.showModal(); dlg.scrollTop = 0;
   };
-  setInterval(() => { if (on && !hover && seen && !document.hidden && !dlg.open) turn(cur + 1); }, 3500);
-  let first = on;
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen && first) { first = false; die.style.transition = 'none'; ry = -270; set(0, ry); die.offsetWidth; die.style.transition = 'transform 1.8s cubic-bezier(.2,.7,.2,1)'; ry = 0; set(0, 0); setTimeout(() => { die.style.transition = ''; }, 1850); } }, { threshold: .35 }).observe(scene);
-  scene.onmouseenter = () => { hover = true; }; scene.onmouseleave = () => { hover = false; };
-  $('#cp').onclick = () => { halt(); turn(cur - 1); }; $('#cn').onclick = () => { halt(); turn(cur + 1); }; pause.onclick = () => { on = !on; face(); };
-  rows.forEach((r, i) => r.onclick = () => { halt(); if (cur === i) open(); else turn(i); }); $('#co').onclick = open; $$('#slist button').forEach(b => b.onclick = () => { turn(+b.dataset.s); open(); });
-  let from = null, moved = 0;
-  scene.onpointerdown = e => { from = e.clientX; moved = 0; die.style.transition = 'none'; };
-  addEventListener('pointermove', e => { if (from === null) return; moved = e.clientX - from; if (Math.abs(moved) > 6) set(rx, ry + moved * .35); });
+  const roll = f => { land(f); wait(5000); };
+  const rollOpen = f => { if (landed && f === cur) return open(); roll(f); setTimeout(open, calm ? 0 : 880); };
+  dlg.onclose = () => { hover = false; wait(1500); };
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .2 }).observe(scene);
+  let drag = null, moved = 0;
+  scene.onpointerenter = e => { if (e.pointerType !== 'mouse') return; hover = true; if (!landed) land(closest()); };
+  scene.onpointerleave = e => { if (e.pointerType !== 'mouse') return; hover = false; wait(700); };
+  scene.onpointerdown = e => { drag = { x: e.clientX }; moved = 0; };
+  addEventListener('pointermove', e => { if (!drag) return; moved = e.clientX - drag.x; if (Math.abs(moved) > 6) { die.style.transition = 'none'; die.style.transform = `rotateX(${rx}deg) rotateY(${ry + moved * .4}deg)`; } });
   const drop = e => {
-    if (from === null) return; from = null; die.style.transition = '';
-    if (e.type === 'pointercancel') return turn(cur);
-    if (Math.abs(moved) > 40) { halt(); turn(cur + (moved < 0 ? 1 : -1)); }
-    else { turn(cur); const f = e.target.closest && e.target.closest('.face'); if (f && Math.abs(moved) < 7) { turn(+f.dataset.p); open(); } }
+    if (!drag) return; drag = null;
+    if (e.type === 'pointercancel') { put(); return; }
+    if (Math.abs(moved) > 30) roll(((landed ? cur : closest()) + (moved < 0 ? 1 : 5)) % 6);
+    else { const f = e.target.closest && e.target.closest('.face'); put(); if (f) rollOpen(+f.dataset.p); }
   };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  $('#cp').onclick = () => roll((cur + 5) % 6); $('#cn').onclick = () => roll((cur + 1) % 6);
+  pause.onclick = () => { on = !on; if (!on && !landed) land(closest()); hold = 0; face(); };
+  rows.forEach((r, i) => r.onclick = () => { if (landed && cur === i) open(); else roll(i); });
+  $('#co').onclick = () => { if (landed) open(); else rollOpen(closest()); };
+  $$('#slist button').forEach(b => b.onclick = () => { land(+b.dataset.s); open(); });
   $('#pp').onclick = () => photo(shot - 1); $('#pn').onclick = () => photo(shot + 1);
   dlg.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) photo(shot + d); };
   dlg.onclick = e => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); };
-  face(); turn(0);
+  die.style.transition = 'none'; face(); paintSide(); step = 5; plan(); if (calm) landed = 1; put(); requestAnimationFrame(loop);
 }
 
 /* cookie choice */
